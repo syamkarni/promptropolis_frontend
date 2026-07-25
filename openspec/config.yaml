@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Product: Promptropolis / EpisodeX, a role-aware AI writers' room for episodic stories.
+  Frontend: React, Vite, TypeScript.
+  Constraint: This is a 30-hour hackathon. Optimize for a reliable, impressive demo rather than production infrastructure.
+  Demo path: login -> source/blueprint workspace -> writer review -> editor review decisions -> director approval -> one generated scene.
+  API rule: The frontend calls the Flask backend through REST. It never contains backend, database, JWT-signing, or AI-provider secrets.
+  Human control: AI may suggest or review; Writer, Editor, and Creative Director make decisions. The UI must not imply AI silently applied or approved content.
+
+rules:
+  proposal:
+    - State the user-facing demo problem and the smallest vertical slice.
+    - List explicit non-goals to protect hackathon scope.
+    - Identify affected screens and backend API contracts.
+  specs:
+    - Use verifiable Given/When/Then scenarios.
+    - Cover success, validation/auth failure, and unavailable-backend states where applicable.
+    - Keep role permissions backend-enforced; frontend controls are user experience only.
+  design:
+    - Name the exact components, modules, state, and API flow.
+    - Reuse existing React/Vite patterns and avoid new dependencies unless clearly needed.
+    - Include token/secrets handling for auth-related work.
+  tasks:
+    - Order small, runnable steps and pair behavior work with validation.
+    - Include exact lint, build, and relevant manual/API checks.
+    - Do not mark a task complete until its validation actually passes.
