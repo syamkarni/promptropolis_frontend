@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { login } from '../../api/auth'
+import type { ApiUser } from '../../types/auth'
 import type { RoleMeta, UserRole } from '../../types/user'
 
 type RoleLoginProps = {
   roles: RoleMeta[]
-  onLogin: (role: UserRole) => void
+  onLogin: (user: ApiUser) => void
 }
 
 const defaultRoleCredentials: Record<UserRole, { email: string; pass: string }> = {
@@ -20,6 +22,7 @@ export function RoleLogin({ roles, onLogin }: RoleLoginProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
   const [forgotMsg, setForgotMsg] = useState(false)
+  const [loginError, setLoginError] = useState<string | null>(null)
 
   const activeRoleMeta = roles.find((r) => r.key === selectedRole) ?? roles[2]
 
@@ -28,24 +31,31 @@ export function RoleLogin({ roles, onLogin }: RoleLoginProps) {
     setEmail(defaultRoleCredentials[roleKey].email)
     setPassword(defaultRoleCredentials[roleKey].pass)
     setForgotMsg(false)
+    setLoginError(null)
+  }
+
+  async function submitCredentials(credentials: { email: string; password: string }) {
+    setIsSubmitting(true)
+    setLoginError(null)
+    try {
+      const user = await login(credentials, rememberMe)
+      onLogin(user)
+    } catch (error) {
+      setLoginError(error instanceof Error ? error.message : 'Unable to sign in. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setIsSubmitting(true)
-    setTimeout(() => {
-      setIsSubmitting(false)
-      onLogin(selectedRole)
-    }, 600)
+    void submitCredentials({ email, password })
   }
 
   function handleQuickLogin(roleKey: UserRole) {
     handleRoleChange(roleKey)
-    setIsSubmitting(true)
-    setTimeout(() => {
-      setIsSubmitting(false)
-      onLogin(roleKey)
-    }, 400)
+    const credentials = defaultRoleCredentials[roleKey]
+    void submitCredentials({ email: credentials.email, password: credentials.pass })
   }
 
   return (
@@ -189,6 +199,12 @@ export function RoleLogin({ roles, onLogin }: RoleLoginProps) {
               </div>
             )}
 
+            {loginError && (
+              <div className="animate-[stageIn_200ms_ease] rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-xs text-rose-100" role="alert">
+                {loginError}
+              </div>
+            )}
+
             {/* Remember Me Checkbox */}
             <div className="flex items-center justify-between pt-1">
               <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
@@ -234,6 +250,7 @@ export function RoleLogin({ roles, onLogin }: RoleLoginProps) {
                   key={r.key}
                   type="button"
                   onClick={() => handleQuickLogin(r.key)}
+                  disabled={isSubmitting}
                   className="rounded-xl border border-white/15 bg-white/[0.04] py-2 text-center text-xs text-slate-200 hover:border-white/35 hover:bg-white/10 transition"
                 >
                   ⚡ {r.label}
