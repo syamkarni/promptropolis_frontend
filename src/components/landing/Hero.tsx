@@ -7,14 +7,11 @@ type HeroProps = {
 
 export function Hero({ stage, blockingIssues }: HeroProps) {
   return (
-    <section className="glass hero-glow relative mt-4 overflow-hidden rounded-3xl p-6 md:p-9 border border-white/20 shadow-2xl">
-      <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 animate-[floatOrb_16s_ease-in-out_infinite] rounded-full bg-teal-300/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 animate-[floatOrb_16s_ease-in-out_infinite] rounded-full bg-rose-500/20 blur-3xl [animation-delay:-8s]" />
-
+    <section className="glass relative overflow-hidden rounded-3xl p-6 md:p-8 border border-white/15 shadow-xl">
       <div className="flex items-center gap-2">
-        <span className="flex h-2 w-2 rounded-full bg-rose-400 animate-ping" />
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-rose-400">
-          ⚡ Next-Gen Episodic Intelligence
+        <span className="h-2 w-2 rounded-full bg-rose-400" />
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-rose-400">
+          ⚡ Episodic Intelligence
         </p>
       </div>
 

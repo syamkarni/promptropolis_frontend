@@ -26,18 +26,21 @@ const roleStageIndex: Record<UserRole, number> = {
 
 const roleSidebarItems: Record<UserRole, Array<{ id: string; label: string; count?: number }>> = {
   writer: [
+    { id: 'ai-prompt', label: '🤖 AI Prompt Studio' },
     { id: 'overview', label: 'Writer Overview' },
     { id: 'characters', label: 'Character Intent', count: 2 },
     { id: 'assumptions', label: 'Assumptions Review', count: 5 },
     { id: 'scene-plan', label: 'Scene Blueprint', count: 3 },
   ],
   editor: [
+    { id: 'ai-prompt', label: '🤖 AI Prompt Studio' },
     { id: 'overview', label: 'Editorial Overview' },
     { id: 'timeline', label: 'Continuity & Timeline', count: 4 },
     { id: 'audio-plan', label: 'Audio Production Plan', count: 1 },
     { id: 'quality', label: 'Quality Report' },
   ],
   director: [
+    { id: 'ai-prompt', label: '🤖 AI Prompt Studio' },
     { id: 'overview', label: 'Director Overview' },
     { id: 'release-readiness', label: 'Release Readiness', count: 1 },
     { id: 'audience', label: 'Audience Simulator', count: 2 },
@@ -47,9 +50,8 @@ const roleSidebarItems: Record<UserRole, Array<{ id: string; label: string; coun
 export function HomePage({ role, roleMeta, onLogout }: HomePageProps) {
   const [stageIndex, setStageIndex] = useState(roleStageIndex[role])
   const [activeSectionId, setActiveSectionId] = useState('characters')
-  const [activeSidebarItem, setActiveSidebarItem] = useState('overview')
+  const [activeSidebarItem, setActiveSidebarItem] = useState('ai-prompt')
   const [decisions, setDecisions] = useState<string[]>([])
-  const [isPromptBarOpen, setIsPromptBarOpen] = useState(false)
   const [generatedBanner, setGeneratedBanner] = useState<string | null>(null)
 
   const currentStageIndex = role === 'director' ? stageIndex : roleStageIndex[role]
@@ -120,19 +122,12 @@ export function HomePage({ role, roleMeta, onLogout }: HomePageProps) {
 
   return (
     <main className="relative mx-auto w-[min(1320px,calc(100vw-1rem))] py-4 md:w-[min(1320px,calc(100vw-2rem))]">
-      <div className="pointer-events-none fixed -left-24 -top-24 h-72 w-72 animate-[floatOrb_16s_ease-in-out_infinite] rounded-full bg-teal-300/20 blur-3xl" />
-      <div className="pointer-events-none fixed -right-24 bottom-0 h-72 w-72 animate-[floatOrb_16s_ease-in-out_infinite] rounded-full bg-rose-400/20 blur-3xl [animation-delay:-8s]" />
-
-      <Navbar
-        roleLabel={roleMeta.label}
-        onLogout={onLogout}
-        onOpenPromptBar={() => setIsPromptBarOpen(true)}
-      />
+      <Navbar roleLabel={roleMeta.label} onLogout={onLogout} />
 
       {generatedBanner && (
         <div className="animate-[stageIn_300ms_ease] mt-4 flex items-center justify-between rounded-2xl border border-rose-500/40 bg-gradient-to-r from-rose-500/20 via-amber-500/10 to-teal-500/20 p-4 text-xs font-semibold text-white shadow-lg">
           <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 rounded-full bg-rose-400 animate-ping" />
+            <span className="h-2 w-2 rounded-full bg-rose-400" />
             <span>{generatedBanner}</span>
           </div>
           <button
@@ -144,7 +139,7 @@ export function HomePage({ role, roleMeta, onLogout }: HomePageProps) {
         </div>
       )}
 
-      <section className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-[270px_minmax(0,1fr)]">
+      <section className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[250px_minmax(0,1fr)]">
         <Sidebar
           roleLabel={roleMeta.label}
           role={role}
@@ -153,25 +148,33 @@ export function HomePage({ role, roleMeta, onLogout }: HomePageProps) {
           onSelect={handleSidebarSelect}
         />
 
-        <div>
-          <Hero stage={stage} blockingIssues={blockingIssues} />
-          <StageTracker
-            stages={stages}
-            activeIndex={currentStageIndex}
-            onChange={setStageIndex}
-            userRole={role}
-          />
+        <div className="space-y-4">
+          {/* ChatGPT Prompt & Upload Highlight Centerpiece */}
+          {activeSidebarItem === 'ai-prompt' ? (
+            <AIPromptBar onRunAI={handleRunAI} />
+          ) : (
+            /* Focused Feature Detail Workspace */
+            <div className="space-y-4 animate-[fadeIn_300ms_ease]">
+              <Hero stage={stage} blockingIssues={blockingIssues} />
+              <StageTracker
+                stages={stages}
+                activeIndex={currentStageIndex}
+                onChange={setStageIndex}
+                userRole={role}
+              />
 
-          <section className="mt-4 grid grid-cols-1 gap-3 2xl:grid-cols-[0.95fr_1.3fr_1.2fr]">
-            <BlueprintPanel
-              sections={roleSections}
-              userRole={role}
-              activeId={section.id}
-              onSelect={handleSectionSelect}
-            />
-            <SectionDetailPanel detail={activeDetail} userRole={role} />
-            <AIReviewPanel reviews={stageReviews} userRole={role} onDecision={addDecision} />
-          </section>
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-[0.9fr_1.2fr_1.1fr]">
+                <BlueprintPanel
+                  sections={roleSections}
+                  userRole={role}
+                  activeId={section.id}
+                  onSelect={handleSectionSelect}
+                />
+                <SectionDetailPanel detail={activeDetail} userRole={role} />
+                <AIReviewPanel reviews={stageReviews} userRole={role} onDecision={addDecision} />
+              </div>
+            </div>
+          )}
 
           <FooterStatus
             stageLabel={stage.role}
@@ -180,12 +183,6 @@ export function HomePage({ role, roleMeta, onLogout }: HomePageProps) {
           />
         </div>
       </section>
-
-      <AIPromptBar
-        isOpen={isPromptBarOpen}
-        onClose={() => setIsPromptBarOpen(false)}
-        onRunAI={handleRunAI}
-      />
     </main>
   )
 }
