@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Navbar } from '../components/layout/Navbar'
 import { Sidebar } from '../components/layout/Sidebar'
 import { Hero } from '../components/landing/Hero'
+import { AIPromptBar } from '../components/workflow/AIPromptBar'
 import { StageTracker } from '../components/workflow/StageTracker'
 import { BlueprintPanel } from '../components/workflow/BlueprintPanel'
 import { SectionDetailPanel } from '../components/workflow/SectionDetailPanel'
@@ -48,6 +49,8 @@ export function HomePage({ role, roleMeta, onLogout }: HomePageProps) {
   const [activeSectionId, setActiveSectionId] = useState('characters')
   const [activeSidebarItem, setActiveSidebarItem] = useState('overview')
   const [decisions, setDecisions] = useState<string[]>([])
+  const [isPromptBarOpen, setIsPromptBarOpen] = useState(false)
+  const [generatedBanner, setGeneratedBanner] = useState<string | null>(null)
 
   const currentStageIndex = role === 'director' ? stageIndex : roleStageIndex[role]
   const stage = stages[currentStageIndex]
@@ -101,14 +104,45 @@ export function HomePage({ role, roleMeta, onLogout }: HomePageProps) {
     setDecisions((previous) => [item, ...previous].slice(0, 5))
   }
 
+  function handleRunAI(promptText: string, attachedFile?: { name: string; type: string; size: string }) {
+    if (attachedFile) {
+      setGeneratedBanner(
+        `⚡ Story Architecture successfully generated from ${attachedFile.name} (${attachedFile.type.toUpperCase()}) with prompt "${promptText}"! All blueprint sections & AI reviews updated.`
+      )
+    } else {
+      setGeneratedBanner(
+        `⚡ Story Architecture successfully generated from AI directive "${promptText}"! All blueprint sections & AI reviews updated.`
+      )
+    }
+  }
+
   const sidebarItems = roleSidebarItems[role]
 
   return (
     <main className="relative mx-auto w-[min(1320px,calc(100vw-1rem))] py-4 md:w-[min(1320px,calc(100vw-2rem))]">
       <div className="pointer-events-none fixed -left-24 -top-24 h-72 w-72 animate-[floatOrb_16s_ease-in-out_infinite] rounded-full bg-teal-300/20 blur-3xl" />
-      <div className="pointer-events-none fixed -right-24 bottom-0 h-72 w-72 animate-[floatOrb_16s_ease-in-out_infinite] rounded-full bg-orange-300/20 blur-3xl [animation-delay:-8s]" />
+      <div className="pointer-events-none fixed -right-24 bottom-0 h-72 w-72 animate-[floatOrb_16s_ease-in-out_infinite] rounded-full bg-rose-400/20 blur-3xl [animation-delay:-8s]" />
 
-      <Navbar roleLabel={roleMeta.label} onLogout={onLogout} />
+      <Navbar
+        roleLabel={roleMeta.label}
+        onLogout={onLogout}
+        onOpenPromptBar={() => setIsPromptBarOpen(true)}
+      />
+
+      {generatedBanner && (
+        <div className="animate-[stageIn_300ms_ease] mt-4 flex items-center justify-between rounded-2xl border border-rose-500/40 bg-gradient-to-r from-rose-500/20 via-amber-500/10 to-teal-500/20 p-4 text-xs font-semibold text-white shadow-lg">
+          <div className="flex items-center gap-2">
+            <span className="flex h-2 w-2 rounded-full bg-rose-400 animate-ping" />
+            <span>{generatedBanner}</span>
+          </div>
+          <button
+            onClick={() => setGeneratedBanner(null)}
+            className="rounded-full bg-white/10 px-2.5 py-1 text-slate-300 hover:bg-white/20"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <section className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-[270px_minmax(0,1fr)]">
         <Sidebar
@@ -146,6 +180,12 @@ export function HomePage({ role, roleMeta, onLogout }: HomePageProps) {
           />
         </div>
       </section>
+
+      <AIPromptBar
+        isOpen={isPromptBarOpen}
+        onClose={() => setIsPromptBarOpen(false)}
+        onRunAI={handleRunAI}
+      />
     </main>
   )
 }

@@ -22,13 +22,20 @@ export function BlueprintPanel({ sections, userRole, activeId, onSelect }: Props
   const isDirector = userRole === 'director'
 
   return (
-    <aside className="glass rounded-2xl p-4">
-      <h3 className="m-0 font-semibold text-white">
-        {isDirector ? 'Project Blueprint' : 'Role Blueprint'}
-      </h3>
-      <p className="m-0 mt-1 text-sm text-slate-300">
-        {isDirector ? 'Full project document overview' : 'Your assigned sections'}
-      </p>
+    <aside className="glass rounded-2xl p-4 md:p-5 border border-white/15 shadow-xl">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="m-0 text-base font-extrabold text-white tracking-tight flex items-center gap-2">
+            <span>📜 {isDirector ? 'Project Story Blueprint' : 'Role Assigned Blueprint'}</span>
+          </h3>
+          <p className="m-0 mt-1 text-xs font-medium text-slate-300">
+            {isDirector ? 'Full multi-layer project overview' : 'Your assigned studio sections'}
+          </p>
+        </div>
+        <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-slate-200">
+          {sections.length} Sections
+        </span>
+      </div>
 
       <div className="mt-4 space-y-2">
         {sections.map((section) => {

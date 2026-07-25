@@ -16,11 +16,20 @@ function severityTone(severity: StageReview['severity']) {
 
 export function AIReviewPanel({ reviews, userRole, onDecision }: Props) {
   return (
-    <article className="glass rounded-2xl p-4">
-      <h3 className="m-0 font-semibold text-white">AI Review Panel</h3>
-      <p className="m-0 mt-1 text-sm text-slate-300">
-        Role-specific issues and suggestions
-      </p>
+    <article className="glass rounded-2xl p-4 md:p-5 border border-white/15 shadow-xl">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="m-0 text-base font-extrabold text-white tracking-tight flex items-center gap-2">
+            <span>⚡ AI Neural Review Engine</span>
+          </h3>
+          <p className="m-0 mt-1 text-xs font-medium text-slate-300">
+            Stage-aware continuity flags & strategic intelligence
+          </p>
+        </div>
+        <span className="rounded-full bg-rose-500/10 border border-rose-500/30 px-2.5 py-1 text-[10px] font-bold text-rose-300">
+          {reviews.length} Active Flags
+        </span>
+      </div>
 
       <div className="mt-4 space-y-3">
         {reviews.map((review) => {
