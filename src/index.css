@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import 'tailwindcss';
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 14% 8%, rgba(45, 212, 191, 0.18), transparent 30%),
+      radial-gradient(circle at 86% 22%, rgba(251, 146, 60, 0.15), transparent 28%),
+      linear-gradient(180deg, #070b11, #0b1320);
+    color: #f8fbff;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply border border-white/15 bg-slate-900/55 backdrop-blur-xl;
+  }
+
+  .hero-glow {
+    box-shadow: 0 0 80px rgba(45, 212, 191, 0.12);
+  }
+}
+
+@keyframes floatOrb {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-16px) scale(1.06);
+  }
+}
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
